@@ -20,7 +20,7 @@ app.locals.formaterMontant = formaterMontant;
 app.locals.formaterPeriode = formaterPeriode;
 
 app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, '..', 'public')));
+app.use(express.static(path.join(__dirname, '..', 'public'), { index: false }));
 
 if (!process.env.SESSION_SECRET && process.env.NODE_ENV === 'production') {
   throw new Error('SESSION_SECRET doit etre defini en production (voir .env.example).');

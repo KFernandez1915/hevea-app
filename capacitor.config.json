@@ -1,7 +1,7 @@
 {
   "appId": "com.hevea.app",
-  "appName": "Hévéa",
-  "webDir": "public",
+  "appName": "Gestion Planteurs Hevea",
+  "webDir": "capacitor-web",
   "server": {
     "url": "https://hevea-app.onrender.com",
     "cleartext": false
