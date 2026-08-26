@@ -223,9 +223,10 @@ router.get('/mois', (req, res) => {
     WHERE pz.periode = ?
     ORDER BY pz.date_pesee DESC
   `).all(periode);
+  const planteursPesesIds = new Set(pesees.map(pz => pz.planteur_id));
   res.render('admin/mois', {
     adminNom: req.session.adminNom,
-    periode, prixKg: prixRow ? prixRow.prix_kg : '', planteurs, pesees,
+    periode, prixKg: prixRow ? prixRow.prix_kg : '', planteurs, pesees, planteursPesesIds,
     message: req.query.message || null,
   });
 });
@@ -245,6 +246,10 @@ router.post('/mois/pesee', (req, res) => {
   if (!planteur_id || !poids || poids <= 0) {
     return res.redirect(`/admin/mois?periode=${encodeURIComponent(periode)}&message=${encodeURIComponent('Poids invalide.')}`);
   }
+  const existante = db.prepare('SELECT id FROM pesees WHERE planteur_id = ? AND periode = ?').get(planteur_id, periode);
+  if (existante) {
+    return res.redirect(`/admin/mois?periode=${encodeURIComponent(periode)}&message=${encodeURIComponent('Ce planteur a deja ete pese ce mois. Utilisez le bouton Modifier pour changer son poids.')}`);
+  }
   db.prepare(`
     INSERT INTO pesees (planteur_id, periode, date_pesee, poids_kg) VALUES (?, ?, ?, ?)
   `).run(planteur_id, periode, date_pesee || new Date().toISOString().slice(0, 10), poids);
@@ -255,6 +260,18 @@ router.post('/pesees/:id/supprimer', (req, res) => {
   const pesee = db.prepare('SELECT * FROM pesees WHERE id = ?').get(req.params.id);
   db.prepare('DELETE FROM pesees WHERE id = ?').run(req.params.id);
   res.redirect(`/admin/mois?periode=${encodeURIComponent(pesee ? pesee.periode : '')}&message=${encodeURIComponent('Pesee supprimee.')}`);
+});
+
+router.post('/pesees/:id/modifier', (req, res) => {
+  const { poids_kg, date_pesee } = req.body;
+  const poids = parseFloat(poids_kg);
+  if (!poids || poids <= 0) {
+    const pesee = db.prepare('SELECT * FROM pesees WHERE id = ?').get(req.params.id);
+    return res.redirect(`/admin/mois?periode=${encodeURIComponent(pesee ? pesee.periode : '')}&message=${encodeURIComponent('Poids invalide.')}`);
+  }
+  db.prepare('UPDATE pesees SET poids_kg = ?, date_pesee = ? WHERE id = ?').run(poids, date_pesee, req.params.id);
+  const pesee = db.prepare('SELECT * FROM pesees WHERE id = ?').get(req.params.id);
+  res.redirect(`/admin/mois?periode=${encodeURIComponent(pesee ? pesee.periode : '')}&message=${encodeURIComponent('Pesee modifiee.')}`);
 });
 
 // --- Recapitulatif mensuel ---

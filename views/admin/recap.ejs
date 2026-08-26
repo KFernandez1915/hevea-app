@@ -1,7 +1,7 @@
 <%- include('../partials/head', { titre: 'Recapitulatif mensuel' }) %>
 <%- include('../partials/nav-admin') %>
 <div class="container">
-  <h1>Recapitulatif — <%= formaterPeriode(periode) %></h1>
+  <h1>Recapitulatif : <%= formaterPeriode(periode) %></h1>
 
   <form method="GET" action="/admin/recap" style="margin-bottom:18px;">
     <div class="form-group" style="max-width:220px;">
@@ -11,18 +11,15 @@
   </form>
 
   <% if (!prixKg) { %>
-    <div class="alert error">Le prix du kg n'a pas ete defini pour ce mois — <a href="/admin/mois?periode=<%= periode %>">le renseigner</a>.</div>
+    <div class="alert error">Le prix du kg n'a pas ete defini pour ce mois. <a href="/admin/mois?periode=<%= periode %>">Le renseigner</a>.</div>
   <% } else { %>
 
   <div class="card export-links">
     <strong>Exporter : </strong>
     <a class="btn small green" href="/admin/recap/export/pdf?periode=<%= periode %>">Export PDF</a>
-    <a class="btn small" href="/admin/recap/export/excel?periode=<%= periode %>">Export Excel — complet</a>
-    <a class="btn small grey" href="/admin/recap/export/excel-simplifie?periode=<%= periode %>">Export Excel — contacts &amp; paiement</a>
-    <a class="btn small grey" href="/admin/recap/export/excel-nom-poids?periode=<%= periode %>">Export Excel — nom &amp; prenom / poids</a>
-    <div class="muted mt-2">
-      <strong>Complet</strong> : toutes les colonnes (pesees, poids, montant). <strong>Contacts &amp; paiement</strong> : nom &amp; prenom, contact de paiement, moyen de paiement. <strong>Nom &amp; prenom / poids</strong> : nom &amp; prenom et poids total uniquement.
-    </div>
+    <a class="btn small" href="/admin/recap/export/excel?periode=<%= periode %>">Export Excel complet</a>
+    <a class="btn small grey icon-btn" href="/admin/recap/export/excel-simplifie?periode=<%= periode %>" aria-label="Export contacts et paiement"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/><path d="M6 15h4"/><path d="M14 15h4"/></svg> Contacts &amp; paiement</a>
+    <a class="btn small grey icon-btn" href="/admin/recap/export/excel-nom-poids?periode=<%= periode %>" aria-label="Export noms et poids"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M3 7l9-4 9 4"/><path d="M3 7v4l9 4 9-4V7"/><circle cx="7" cy="11" r="1" fill="currentColor"/><circle cx="17" cy="13" r="1" fill="currentColor"/></svg> Noms &amp; poids</a>
   </div>
 
   <div class="grid-stats">
@@ -36,7 +33,7 @@
     </div>
     <div class="stat">
       <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9Z"/><path d="M11 3 8 9l4 12 4-12-3-6"/><path d="M2 9h20"/></svg></div>
-      <div class="stat-body"><div class="label">Poids total</div><div class="value"><%= totaux.poids_total.toFixed(1) %> kg</div></div>
+      <div class="stat-body"><div class="label">Poids total</div><div class="value"><%= Math.round(totaux.poids_total) %> kg</div></div>
     </div>
     <div class="stat">
       <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 6v12M18 6v12"/></svg></div>
@@ -47,16 +44,15 @@
   <div class="card">
     <div class="table-responsive">
     <table>
-      <thead><tr><th>Planteur</th><th class="col-center">Moyen de paiement</th><th class="col-center">N° de paiement</th><th class="col-center">Nb pesees</th><th class="col-center">Poids total (kg)</th><th class="col-center">Montant</th></tr></thead>
+      <thead><tr><th>Planteur</th><th class="col-center">Moyen de paiement</th><th class="col-center">N° de paiement</th><th class="col-center">Poids total (kg)</th><th class="col-center">Montant</th></tr></thead>
       <tbody>
         <% lignes.forEach(function(l) { %>
           <tr>
-            <td data-label="Planteur"><%= l.nom_complet %></td>
+            <td class="card-title" data-label="Planteur"><%= l.nom_complet %></td>
             <td class="col-center" data-label="Moyen de paiement"><% if (l.moyen_paiement) { %><span class="pay-pill"><%= l.moyen_paiement %></span><% } else { %><span class="muted">-</span><% } %></td>
             <td class="col-center" data-label="N° de paiement"><span class="pay-number"><%= l.contact_paiement || '-' %></span></td>
-            <td class="col-center" data-label="Nb pesees"><%= l.nb_pesees %></td>
-            <td class="col-center" data-label="Poids total (kg)"><%= l.poids_total.toFixed(1) %></td>
-            <td class="col-center" data-label="Montant"><%= formaterMontant(l.montant) %></td>
+            <td class="col-center" data-label="Poids total (kg)"><%= Math.round(l.poids_total) %></td>
+            <td class="col-center amount" data-label="Montant"><%= formaterMontant(l.montant) %></td>
           </tr>
         <% }); %>
         <% if (lignes.length === 0) { %>
@@ -64,7 +60,7 @@
         <% } %>
       </tbody>
       <tfoot>
-        <tr><td data-label="Planteur">TOTAL</td><td class="col-center" data-label="Moyen de paiement"></td><td class="col-center" data-label="N° de paiement"></td><td class="col-center" data-label="Nb pesees"><%= totaux.nb_pesees %></td><td class="col-center" data-label="Poids total (kg)"><%= totaux.poids_total.toFixed(1) %></td><td class="col-center" data-label="Montant"><%= formaterMontant(totaux.montant) %></td></tr>
+        <tr><td class="card-title" data-label="Planteur">TOTAL</td><td class="col-center" data-label="Moyen de paiement"></td><td class="col-center" data-label="N° de paiement"></td><td class="col-center" data-label="Poids total (kg)"><%= Math.round(totaux.poids_total) %></td><td class="col-center amount" data-label="Montant"><%= formaterMontant(totaux.montant) %></td></tr>
       </tfoot>
     </table>
     </div>

@@ -11,7 +11,7 @@
             <img src="/uploads/informations/<%= info.fichier_nom %>" alt="">
           </div>
           <div class="info-ticker-text-wrap">
-            <div class="info-ticker-text"><strong><%= info.titre %></strong><% if (info.contenu) { %> — <%= info.contenu.replace(/\n/g, ' ') %><% } %></div>
+            <div class="info-ticker-text"><strong><%= info.titre %></strong><% if (info.contenu) { %> : <%= info.contenu.replace(/\n/g, ' ') %><% } %></div>
           </div>
         <% } else if (info.fichier_type === 'video') { %>
           <div class="info-ticker-media">
@@ -22,7 +22,7 @@
           </div>
         <% } else { %>
           <div class="info-ticker-text-wrap">
-            <div class="info-ticker-text"><strong><%= info.titre %></strong><% if (info.contenu) { %> — <%= info.contenu.replace(/\n/g, ' ') %><% } %></div>
+            <div class="info-ticker-text"><strong><%= info.titre %></strong><% if (info.contenu) { %> : <%= info.contenu.replace(/\n/g, ' ') %><% } %></div>
           </div>
         <% } %>
       </div>

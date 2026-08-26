@@ -20,7 +20,7 @@
     </div>
     <div class="stat">
       <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9Z"/><path d="M11 3 8 9l4 12 4-12-3-6"/><path d="M2 9h20"/></svg></div>
-      <div class="stat-body"><div class="label">Poids total cumule</div><div class="value"><%= totauxGeneraux.poidsTotal.toFixed(1) %> kg</div></div>
+      <div class="stat-body"><div class="label">Poids total cumule</div><div class="value"><%= Math.round(totauxGeneraux.poidsTotal) %> kg</div></div>
     </div>
     <div class="stat">
       <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 6v12M18 6v12"/></svg></div>
@@ -36,7 +36,6 @@
           <th>Mois</th>
           <th class="col-center">Prix du kg</th>
           <th class="col-center">Planteurs</th>
-          <th class="col-center">Pesees</th>
           <th class="col-center">Poids total (kg)</th>
           <th class="col-center">Montant total</th>
           <th class="col-center">Actions</th>
@@ -45,24 +44,22 @@
       <tbody>
         <% lignesHistorique.forEach(function(l) { %>
           <tr>
-            <td data-label="Mois"><strong><%= l.libellePeriode %></strong></td>
+            <td class="card-title" data-label="Mois"><strong><%= l.libellePeriode %></strong></td>
             <td class="col-center" data-label="Prix du kg"><%= l.prixKg ? formaterMontant(l.prixKg) : 'Non defini' %></td>
             <td class="col-center" data-label="Planteurs"><%= l.nbPlanteurs %></td>
-            <td class="col-center" data-label="Pesees"><%= l.nbPesees %></td>
-            <td class="col-center" data-label="Poids total (kg)"><%= l.poidsTotal.toFixed(1) %></td>
-            <td class="col-center" data-label="Montant total"><%= formaterMontant(l.montantTotal) %></td>
-            <td class="col-center" data-label="Actions"><a class="btn small" href="/admin/recap?periode=<%= l.periode %>">Voir le detail</a></td>
+            <td class="col-center" data-label="Poids total (kg)"><%= Math.round(l.poidsTotal) %></td>
+            <td class="col-center amount" data-label="Montant total"><%= formaterMontant(l.montantTotal) %></td>
+            <td class="col-center row-actions" data-label="Actions"><a class="btn small" href="/admin/recap?periode=<%= l.periode %>">Voir le detail</a></td>
           </tr>
         <% }); %>
       </tbody>
       <tfoot>
         <tr>
-          <td data-label="Mois">TOTAL GENERAL</td>
+          <td class="card-title" data-label="Mois">TOTAL GENERAL</td>
           <td class="col-center" data-label="Prix du kg"></td>
           <td class="col-center" data-label="Planteurs"></td>
-          <td class="col-center" data-label="Pesees"><%= totauxGeneraux.nbPesees %></td>
-          <td class="col-center" data-label="Poids total (kg)"><%= totauxGeneraux.poidsTotal.toFixed(1) %></td>
-          <td class="col-center" data-label="Montant total"><%= formaterMontant(totauxGeneraux.montantTotal) %></td>
+          <td class="col-center" data-label="Poids total (kg)"><%= Math.round(totauxGeneraux.poidsTotal) %></td>
+          <td class="col-center amount" data-label="Montant total"><%= formaterMontant(totauxGeneraux.montantTotal) %></td>
           <td class="col-center" data-label="Actions"></td>
         </tr>
       </tfoot>

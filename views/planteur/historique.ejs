@@ -17,10 +17,10 @@
         <tbody>
           <% historique.forEach(function(h) { %>
             <tr>
-              <td data-label="Mois"><%= formaterPeriode(h.periode) %></td>
+              <td class="card-title" data-label="Mois"><%= formaterPeriode(h.periode) %></td>
               <td data-label="Prix du kg"><%= h.prixKg ? formaterMontant(h.prixKg) : 'Non defini' %></td>
-              <td data-label="Poids total (kg)"><%= h.poidsTotal.toFixed(1) %></td>
-              <td data-label="Montant"><%= formaterMontant(h.montant) %></td>
+              <td data-label="Poids total (kg)"><%= Math.round(h.poidsTotal) %></td>
+              <td class="amount" data-label="Montant"><%= formaterMontant(h.montant) %></td>
             </tr>
           <% }); %>
         </tbody>

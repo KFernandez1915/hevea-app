@@ -7,15 +7,15 @@
     <div class="alert info"><%= message %></div>
   <% } %>
 
-  <div class="card">
+  <div class="card toolbar-icons">
     <div class="list-toolbar">
-      <form method="GET" action="/admin/planteurs">
+      <form method="GET" action="/admin/planteurs" class="toolbar-search">
         <input type="text" class="search-input" name="q" placeholder="Rechercher un planteur..." value="<%= q %>">
-        <button class="btn grey" type="submit">Rechercher</button>
+        <button class="btn grey icon-btn" type="submit" aria-label="Rechercher"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="7"/><path d="m21 21-4.35-4.35"/></svg></button>
       </form>
-      <div class="actions-row">
-        <a class="btn grey" href="/admin/corbeille">Corbeille<% if (nbCorbeille > 0) { %><span class="nav-badge" style="background:var(--muted);"><%= nbCorbeille %></span><% } %></a>
-        <a class="btn green" href="/admin/planteurs/nouveau">+ Nouveau planteur</a>
+      <div class="actions-row toolbar-actions">
+        <a class="btn grey icon-btn" href="/admin/corbeille" aria-label="Corbeille"><svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg><% if (nbCorbeille > 0) { %><span class="nav-badge" style="background:var(--muted);"><%= nbCorbeille %></span><% } %></a>
+        <a class="btn green icon-btn" href="/admin/planteurs/nouveau" aria-label="Nouveau planteur"><svg class="btn-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#205c2e"/><path d="M12 7v10M7 12h10" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></svg></a>
       </div>
     </div>
   </div>
@@ -38,8 +38,8 @@
         <% planteurs.forEach(function(p, index) { %>
           <% var initiales = (p.nom ? p.nom.charAt(0) : '') + (p.prenoms ? p.prenoms.charAt(0) : ''); %>
           <tr>
-            <td class="col-center" data-label="N°"><%= index + 1 %></td>
-            <td data-label="Planteur">
+            <td class="col-center col-num" data-label="N°"><%= index + 1 %></td>
+            <td class="card-title" data-label="Planteur">
               <div class="avatar-name">
                 <span class="avatar-circle"><%= initiales %></span>
                 <span><%= p.nom %> <%= p.prenoms %></span>
@@ -49,7 +49,7 @@
             <td data-label="Identifiant"><%= p.identifiant %></td>
             <td class="col-center" data-label="Moyen de paiement"><% if (p.moyen_paiement) { %><span class="pay-pill"><%= p.moyen_paiement %></span><% } else { %><span class="muted">-</span><% } %></td>
             <td class="col-center" data-label="N° de paiement"><span class="pay-number"><%= p.contact_paiement || '-' %></span></td>
-            <td class="col-center" data-label="Actions">
+            <td class="col-center row-actions" data-label="Actions">
               <div class="cell-actions">
                 <a class="btn small" href="/admin/planteurs/<%= p.id %>/modifier">Modifier</a>
                 <form class="inline" method="POST" action="/admin/planteurs/<%= p.id %>/supprimer" onsubmit="return confirm('Deplacer ce planteur vers la corbeille ? Son historique sera conserve.');">

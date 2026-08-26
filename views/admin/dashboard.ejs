@@ -1,7 +1,7 @@
 <%- include('../partials/head', { titre: 'Tableau de bord' }) %>
 <%- include('../partials/nav-admin') %>
 <div class="container">
-  <h1>Tableau de bord — <%= formaterPeriode(periode) %></h1>
+  <h1>Tableau de bord : <%= formaterPeriode(periode) %></h1>
 
   <form method="GET" action="/admin" style="margin-bottom:18px;">
     <div class="form-group" style="max-width:220px;">
@@ -72,14 +72,13 @@
     <% } else { %>
       <div class="table-responsive">
       <table>
-        <thead><tr><th>Planteur</th><th>Pesees</th><th>Poids total (kg)</th><th>Montant</th></tr></thead>
+        <thead><tr><th>Planteur</th><th>Poids total (kg)</th><th>Montant</th></tr></thead>
         <tbody>
           <% lignes.forEach(function(l) { %>
             <tr>
-              <td data-label="Planteur"><%= l.nom_complet %></td>
-              <td data-label="Pesees"><%= l.nb_pesees %></td>
-              <td data-label="Poids total (kg)"><%= l.poids_total.toFixed(1) %></td>
-              <td data-label="Montant"><%= formaterMontant(l.montant) %></td>
+              <td class="card-title" data-label="Planteur"><%= l.nom_complet %></td>
+              <td data-label="Poids total (kg)"><%= Math.round(l.poids_total) %></td>
+              <td class="amount" data-label="Montant"><%= formaterMontant(l.montant) %></td>
             </tr>
           <% }); %>
         </tbody>

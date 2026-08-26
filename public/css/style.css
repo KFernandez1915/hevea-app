@@ -138,7 +138,7 @@ h2 { font-size: 17px; font-weight: 600; margin-bottom: 14px; }
 /* ---------- Stat cards ---------- */
 .grid-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 14px;
   margin-bottom: 22px;
 }
@@ -252,7 +252,7 @@ form.inline { display: inline; }
 .form-group input, .form-group select {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid var(--line);
+  border: 1.5px solid #b5ad9a;
   border-radius: var(--radius-sm);
   font-size: 14px;
   font-family: var(--font-body);
@@ -268,7 +268,7 @@ form.inline { display: inline; }
 .form-group textarea {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid var(--line);
+  border: 1.5px solid #b5ad9a;
   border-radius: var(--radius-sm);
   font-family: var(--font-body);
   font-size: 14px;
@@ -328,7 +328,7 @@ form.inline { display: inline; }
 .list-toolbar form { display: flex; gap: 8px; }
 .search-input {
   padding: 9px 12px;
-  border: 1px solid var(--line);
+  border: 1.5px solid #b5ad9a;
   border-radius: var(--radius-sm);
   min-width: 240px;
   font-size: 14px;
@@ -342,8 +342,10 @@ form.inline { display: inline; }
   box-shadow: 0 0 0 3px var(--leaf-light);
 }
 @media (max-width: 640px) {
-  .list-toolbar form { width: 100%; }
-  .search-input { flex: 1; min-width: 0; }
+  .toolbar-icons .list-toolbar { flex-wrap: nowrap; }
+  .toolbar-icons .toolbar-search { min-width: 0; }
+  .toolbar-icons .toolbar-actions { flex-shrink: 0; flex-direction: row !important; }
+  .toolbar-icons .toolbar-actions .icon-btn { width: auto !important; }
 }
 
 /* ---------- Payment pill (moyen de paiement) ---------- */
@@ -665,12 +667,16 @@ form.inline { display: inline; }
   .chart-wrap { height: 280px; }
 }
 
-/* ---------- Tableaux -> cartes empilees sur mobile ---------- */
+/* ---------- Tableaux -> cartes compactes sur mobile ---------- */
 /* Sous 640px, toute table dans .table-responsive se transforme en liste de
-   cartes (une par ligne), chaque cellule affichant son libelle (data-label)
-   a gauche et sa valeur a droite. Objectif : plus aucun scroll horizontal
-   ni contenu coupe sur un ecran de telephone, quel que soit le nombre de
-   colonnes du tableau d'origine. */
+   cartes compactes et structurees :
+   - .card-title  : 1re cellule = en-tete de carte pleine largeur (nom, mois) ;
+   - autres cellules : UNE information par ligne — libelle a gauche, valeur
+     a droite, sur la meme ligne, sans retour a la ligne ;
+   - .amount      : montant cle, mis en valeur ;
+   - .row-actions : boutons pleine largeur en pied de carte.
+   Objectif : fini les longues listes touffues, plus aucun scroll horizontal
+   ni information coupee sur deux lignes. */
 @media (max-width: 640px) {
   .table-responsive { overflow-x: visible; border: none; }
   .table-responsive table {
@@ -693,32 +699,94 @@ form.inline { display: inline; }
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px 13px;
+    min-width: 0;
+    padding: 7px 13px 8px;
     border-bottom: 1px solid var(--line);
     border-right: none;
     text-align: right;
-    white-space: normal;
-    word-break: break-word;
+    white-space: nowrap;
+    overflow: hidden;
   }
   .table-responsive td:last-child { border-bottom: none; }
   .table-responsive td::before {
     content: attr(data-label);
-    flex: 0 0 auto;
-    font-size: 11px;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 10px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.05em;
     color: var(--muted);
-    text-align: left;
-    margin-right: 10px;
   }
   .table-responsive td:not([data-label])::before { content: none; }
   .table-responsive td:not([data-label]) { justify-content: flex-start; text-align: left; }
-  .table-responsive .cell-actions { justify-content: flex-end; flex-wrap: wrap; }
+
+  /* Cellules fusionnees (etats vides) : bloc centre simple */
+  .table-responsive td[colspan] {
+    display: block;
+    text-align: center;
+    white-space: normal;
+  }
+
+  /* En-tete de carte : nom du planteur / mois */
+  .table-responsive td.card-title {
+    display: block;
+    background: var(--leaf-light);
+    font-family: var(--font-display);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--forest-dark);
+    padding: 10px 13px;
+    text-align: left;
+    white-space: normal;
+    word-break: break-word;
+    overflow: visible;
+  }
+  .table-responsive td.card-title::before { display: none; }
+  .table-responsive td.card-title .avatar-name { gap: 9px; }
+  .table-responsive td.card-title .avatar-circle { width: 30px; height: 30px; font-size: 11px; }
+
+  /* Montant : chiffre cle de la carte */
+  .table-responsive td.amount {
+    font-family: var(--font-display);
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--forest-dark);
+  }
+  .table-responsive td.amount::before { color: var(--forest); }
+
+  /* Actions : boutons repartis sur toute la largeur */
+  .table-responsive td.row-actions { display: block; white-space: normal; }
+  .table-responsive td.row-actions::before { display: none; }
+  .table-responsive td.row-actions .cell-actions {
+    justify-content: stretch;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .table-responsive td.row-actions .cell-actions > * { flex: 1 1 auto; }
+  .table-responsive td.row-actions .cell-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .table-responsive td.row-actions > form { display: block; }
+  .table-responsive td.row-actions > form .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Colonne N° inutile sur mobile */
+  .table-responsive th.col-num,
+  .table-responsive td.col-num { display: none; }
+
+  /* Ligne TOTAL : carte de synthese verte, cellules vides masquees */
   .table-responsive tfoot tr {
     background: var(--leaf-light);
     border-color: var(--forest);
   }
+  .table-responsive tfoot tr td.card-title { background: transparent; }
+  .table-responsive tfoot tr td:empty { display: none; }
 }
 
 /* ---------- Password field with show/hide toggle ---------- */
@@ -1040,12 +1108,164 @@ tbody tr td { transition: background 0.12s ease; }
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* ==========================================================
+   Icones dans les boutons (search, trash, plus)
+   ========================================================== */
+
+/* Toolbar icons : search a gauche, trash+plus a droite, meme ligne */
+.toolbar-icons .list-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.toolbar-icons .toolbar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+}
+.toolbar-icons .toolbar-actions {
+  display: flex;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+/* Bouton icon-only : taille compacte, centrage parfait */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  min-width: 42px;
+  min-height: 42px;
+  position: relative;
+}
+
+/* SVG a l'interieur du bouton */
+.btn-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Survol : legere rotation + scale */
+.icon-btn:hover .btn-icon {
+  transform: scale(1.18) rotate(-8deg);
+}
+
+/* Icone corbeille : secousse au survol */
+@keyframes trash-shake {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-12deg); }
+  40% { transform: rotate(10deg); }
+  60% { transform: rotate(-6deg); }
+  80% { transform: rotate(4deg); }
+}
+.icon-btn.grey:hover .btn-icon {
+  animation: trash-shake 0.45s ease;
+}
+
+/* Icone plus : rotation au survol */
+.icon-btn.green:hover .btn-icon {
+  transform: scale(1.2) rotate(90deg);
+}
+
+/* Apparition avec un leger rebond au chargement */
+@keyframes icon-pop {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.icon-btn .btn-icon {
+  animation: icon-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.actions-row .icon-btn:nth-child(2) .btn-icon { animation-delay: 0.08s; }
+.actions-row .icon-btn:nth-child(3) .btn-icon { animation-delay: 0.16s; }
+
+/* Badge de notification a cote de l'icone corbeille */
+.icon-btn .nav-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  animation: badge-pulse 1.8s ease-out 2;
+}
+
+/* ==========================================================
+   Edition inline des pesees (mois.ejs)
+   ========================================================== */
+.pesee-edit-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pesee-edit-form input[type="number"] {
+  width: 80px;
+  padding: 4px 6px;
+  border: 1.5px solid #b5ad9a;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+/* ==========================================================
+   Responsive : petits ecrans (320px a 480px)
+   ========================================================== */
+@media (max-width: 480px) {
+  h1 { font-size: 20px; }
+  h2 { font-size: 15px; }
+  .container { padding: 18px 12px 40px; overflow: hidden; }
+  .card { padding: 14px 14px; overflow: hidden; }
+  .stat { padding: 12px 14px; min-width: 0; overflow: hidden; }
+  .stat .value { font-size: 18px; }
+  .btn { padding: 8px 12px; font-size: 12px; }
+  .btn.small { padding: 5px 9px; font-size: 11px; }
+  .icon-btn { padding: 8px; min-width: 36px; min-height: 36px; }
+  .btn-icon { width: 18px; height: 18px; }
+  .search-input { padding: 8px 10px; font-size: 13px; }
+  .grid-stats { grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+  .stat .label { font-size: 11px; }
+  .stat .value { font-size: 16px; }
+  .info-ticker { padding: 10px 12px; margin: 0 -6px 14px; }
+  .info-ticker-text { font-size: 12px; }
+  .info-ticker-badge { font-size: 10px; padding: 4px 7px; }
+  .login-wrap { padding: 24px 18px; margin: 20px 12px; }
+  .landing-wrap { padding: 28px 20px; margin: 40px 12px; }
+  .auth-panel-brand { padding: 24px 20px; }
+  .auth-panel-brand .pitch h2 { font-size: 18px; }
+  .auth-panel-brand .pitch p { font-size: 13px; }
+  .table-responsive td { padding: 6px 10px 7px; font-size: 12.5px; }
+  .table-responsive td.card-title { font-size: 12.5px; padding: 8px 10px; }
+  .table-responsive td.amount { font-size: 14px; }
+  .table-responsive td::before { font-size: 9px; }
+  .export-links a { font-size: 11px; padding: 5px 8px; }
+  .topbar .brand span { font-size: 13px; }
+  .topbar nav a { font-size: 12px; padding: 5px 7px; }
+}
+
+@media (max-width: 360px) {
+  h1 { font-size: 18px; }
+  .container { padding: 14px 10px 30px; }
+  .card { padding: 12px 10px; }
+  .grid-stats { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .stat { padding: 10px 10px; }
+  .stat .label { font-size: 10px; }
+  .stat .value { font-size: 14px; }
+  .btn { padding: 7px 10px; font-size: 11px; }
+  .icon-btn { padding: 7px; min-width: 32px; min-height: 32px; }
+  .btn-icon { width: 16px; height: 16px; }
+  .toolbar-icons .list-toolbar { gap: 6px; }
+  .topbar .brand span { font-size: 11px; }
+  .topbar nav a { font-size: 11px; padding: 4px 6px; }
+  .topbar nav a svg { width: 14px; height: 14px; }
+}
+
 /* Respecte les preferences d'accessibilite : desactive les animations
    si l'utilisateur a demande de les reduire. */
 @media (prefers-reduced-motion: reduce) {
-  .reveal, .nav-badge { animation: none !important; }
+  .reveal, .nav-badge, .icon-btn .btn-icon { animation: none !important; }
   .btn, .card, .stat, .stat .stat-icon, .nav-links a::after, tbody tr td {
     transition: none !important;
   }
   .stat:hover, .card:hover, .btn:hover { transform: none !important; }
+  .icon-btn:hover .btn-icon { transform: none !important; }
 }
