@@ -20,6 +20,13 @@
     </div>
   </div>
 
+  <div class="az-bar" aria-label="Index alphabetique">
+    <a class="az-link<%= !q || !q.match(/^[a-zA-Z]/) ? ' active' : '' %>" href="/admin/planteurs">Tous</a>
+    <% 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(function(letter) { %>
+      <a class="az-link<%= q && q.toUpperCase().charAt(0) === letter ? ' active' : '' %>" href="/admin/planteurs?q=<%= letter %>"><%= letter %></a>
+    <% }); %>
+  </div>
+
   <div class="card">
     <div class="table-responsive">
     <table class="table-cards-mobile">

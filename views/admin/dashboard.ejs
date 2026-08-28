@@ -65,27 +65,6 @@
     <div class="alert error">Le prix du kg n'a pas encore ete defini pour ce mois. Le recapitulatif ne peut pas etre calcule tant qu'il n'est pas renseigne.</div>
   <% } %>
 
-  <div class="card">
-    <h2>Apercu du mois</h2>
-    <% if (lignes.length === 0) { %>
-      <%- include('../partials/empty-state', { titre: 'Aucune pesee ce mois-ci', texte: 'Saisissez une pesee pour voir apparaitre l\'apercu du mois.' }) %>
-    <% } else { %>
-      <div class="table-responsive">
-      <table>
-        <thead><tr><th>Planteur</th><th>Poids total (kg)</th><th>Montant</th></tr></thead>
-        <tbody>
-          <% lignes.forEach(function(l) { %>
-            <tr>
-              <td class="card-title" data-label="Planteur"><%= l.nom_complet %></td>
-              <td data-label="Poids total (kg)"><%= Math.round(l.poids_total) %></td>
-              <td class="amount" data-label="Montant"><%= formaterMontant(l.montant) %></td>
-            </tr>
-          <% }); %>
-        </tbody>
-      </table>
-      </div>
-    <% } %>
-  </div>
 </div>
 
 <% if (toutesLesPesees.length > 0) { %>

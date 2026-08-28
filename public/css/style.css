@@ -192,6 +192,8 @@ h2 { font-size: 17px; font-weight: 600; margin-bottom: 14px; }
   -webkit-overflow-scrolling: touch;
   border-radius: var(--radius);
   border: 1px solid var(--line);
+  max-height: 70vh;
+  overflow-y: auto;
 }
 .table-responsive table { border: none; }
 table {
@@ -723,6 +725,9 @@ form.inline { display: inline; }
   .table-responsive td:not([data-label])::before { content: none; }
   .table-responsive td:not([data-label]) { justify-content: flex-start; text-align: left; }
 
+  .az-bar { padding: 6px 8px; gap: 3px; }
+  .az-bar .az-link { min-width: 24px; padding: 3px 5px; font-size: 11px; }
+
   /* Cellules fusionnees (etats vides) : bloc centre simple */
   .table-responsive td[colspan] {
     display: block;
@@ -1112,6 +1117,39 @@ tbody tr td { transition: background 0.12s ease; }
    Icones dans les boutons (search, trash, plus)
    ========================================================== */
 
+/* ---------- Index alphabetique A-Z ---------- */
+.az-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.az-bar .az-link {
+  flex: 0 0 auto;
+  min-width: 26px;
+  text-align: center;
+  padding: 4px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--forest);
+  text-decoration: none;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: var(--bg);
+}
+.az-bar .az-link:hover { background: var(--forest); color: #fff; }
+.az-bar .az-link.active {
+  background: var(--forest);
+  color: #fff;
+  border-color: var(--forest-dark);
+}
+
 /* Toolbar icons : search a gauche, trash+plus a droite, meme ligne */
 .toolbar-icons .list-toolbar {
   display: flex;
@@ -1257,6 +1295,8 @@ tbody tr td { transition: background 0.12s ease; }
   .topbar .brand span { font-size: 11px; }
   .topbar nav a { font-size: 11px; padding: 4px 6px; }
   .topbar nav a svg { width: 14px; height: 14px; }
+  .az-bar { padding: 5px 6px; gap: 2px; }
+  .az-bar .az-link { min-width: 22px; padding: 3px 4px; font-size: 10px; }
 }
 
 /* Respecte les preferences d'accessibilite : desactive les animations
