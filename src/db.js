@@ -90,7 +90,7 @@ if (adminCount === 0) {
   const hash = bcrypt.hashSync(defaultPass, 10);
   db.prepare('INSERT INTO admins (nom, identifiant, mot_de_passe_hash) VALUES (?, ?, ?)')
     .run('Administrateur', defaultUser, hash);
-  console.log(`[hevea-app] Compte admin initial cree -> identifiant: "${defaultUser}" / mot de passe: "${defaultPass}" (a changer)`);
+  console.log('[hevea-app] Compte administrateur initial cree. Changez le mot de passe apres la premiere connexion.');
 }
 
 // --- Actualites hevea : sources RSS externes + publications ecrites par l'admin ---
