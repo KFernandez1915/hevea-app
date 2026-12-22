@@ -230,6 +230,9 @@ function validateParamsId(req, res, next) {
 }
 
 function validateQuery(req, res, next) {
+  // La route de sauvegarde ne consomme aucun paramètre de requête.
+  // On la laisse passer sans parser/valider req.query (compatibilité Express).
+  if (req.path === '/sauvegarde-complete') return next();
   try {
     const query = req.query || Object.create(null);
     if (!isPlainObject(query)) throw new Error('Paramètres invalides.');
