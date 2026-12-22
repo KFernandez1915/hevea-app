@@ -568,55 +568,7 @@ router.post('/importer-neon', (req, res) => {
         for (const row of backup.tables[table]) {
           const columns = Object.keys(row);
           const values = columns.map((column) => row[column]);
-          const placeholders = values.map((_, index) => '
-// Cette route est protegee par router.use(exigerAdmin), defini plus haut.
-// Elle exporte les donnees et les identifiants/hachages necessaires a la migration.
-// Ne jamais exposer ce fichier publiquement : il contient des donnees personnelles.
-router.get('/sauvegarde-complete', (req, res) => {
-  const tables = [
-    'admins',
-    'planteurs',
-    'pesees',
-    'prix_mois',
-    'informations',
-    'actualites_sources',
-    'actualites_manuelles',
-    'actualites',
-    'sources_rss',
-  ];
-
-  try {
-    const donnees = {};
-    const comptages = {};
-    for (const table of tables) {
-      // Les noms de tables proviennent exclusivement de la liste fixe ci-dessus.
-      donnees[table] = db.prepare('SELECT * FROM "' + table + '" ORDER BY id').all();
-      comptages[table] = donnees[table].length;
-    }
-
-    const sauvegarde = {
-      format: 'hevea-sqlite-export',
-      version: 1,
-      genere_le: new Date().toISOString(),
-      tables: donnees,
-      comptages,
-    };
-
-    const date = new Date().toISOString().slice(0, 10);
-    res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.setHeader('Content-Disposition', 'attachment; filename="hevea-sauvegarde-' + date + '.json"');
-    res.setHeader('Cache-Control', 'no-store, private, max-age=0');
-    res.setHeader('Pragma', 'no-cache');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    return res.status(200).send(JSON.stringify(sauvegarde));
-  } catch (err) {
-    console.error('[hevea-app] Echec de la sauvegarde complete:', err.message);
-    return res.status(500).send('Impossible de generer la sauvegarde complete.');
-  }
-});
-
-module.exports = router;
- + (index + 1));
+          const placeholders = values.map((_, index) => '$' + (index + 1));
           await client.query('INSERT INTO public."' + table + '" (' + columns.map((c) => '"' + c + '"').join(', ') + ') VALUES (' + placeholders.join(', ') + ')', values);
         }
         resultCounts[table] = backup.tables[table].length;
