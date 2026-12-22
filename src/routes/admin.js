@@ -500,6 +500,148 @@ router.post('/actualites/manuelles/:id/supprimer', (req, res) => {
 });
 
 
+
+// --- Importation temporaire de la sauvegarde SQLite vers Neon (branche dev uniquement) ---
+const multer = require('multer');
+const migrationUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024, files: 1 } });
+const { Pool } = require('pg');
+const migrationPool = process.env.NEON_MIGRATION_DATABASE_URL
+  ? new Pool({ connectionString: process.env.NEON_MIGRATION_DATABASE_URL, max: 1, connectionTimeoutMillis: 10000, ssl: { rejectUnauthorized: true } })
+  : null;
+const MIGRATION_TABLES = Object.freeze({
+  admins: ['id','nom','identifiant','mot_de_passe_hash','cree_le'],
+  planteurs: ['id','nom','prenoms','contact','contact_paiement','moyen_paiement','identifiant','mot_de_passe_hash','mot_de_passe_temporaire','statut','cree_le','reset_code_hash','reset_expire_le','reset_tentatives','reset_demande_le','mdp_temp_expire_le','supprime_le','dernier_vu_informations_le'],
+  pesees: ['id','planteur_id','periode','date_pesee','poids_kg','cree_le'],
+  prix_mois: ['id','periode','prix_kg','defini_le'],
+  informations: ['id','titre','contenu','fichier_nom','fichier_type','fichier_mime','cree_le'],
+  actualites_sources: ['id','nom','url','actif','cree_le'],
+  actualites_manuelles: ['id','titre','resume','lien','cree_le'],
+  actualites: ['id','titre','contenu','lien','cree_le'],
+  sources_rss: ['id','nom','url','actif','cree_le'],
+});
+const ORDRE_IMPORT = ['admins','planteurs','pesees','prix_mois','informations','actualites_sources','actualites_manuelles','actualites','sources_rss'];
+
+router.get('/importer-neon', (req, res) => {
+  if (!migrationPool) return res.status(503).send('Configuration temporaire de migration absente.');
+  res.setHeader('Cache-Control', 'no-store, private');
+  const token = String(req.session.csrfToken || '');
+  return res.type('html').send('<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Import sécurisé</title><body style="font-family:Arial,sans-serif;max-width:680px;margin:48px auto;padding:20px;line-height:1.6"><h1>Importation de la sauvegarde Hévéa</h1><p>Copie vers la branche de développement Neon uniquement. Refus automatique si une des neuf tables contient déjà des lignes.</p><form method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" value="' + token + '"><label>Fichier JSON de sauvegarde<br><input type="file" name="sauvegarde" accept=".json,application/json" required></label><p><button type="submit">Importer la sauvegarde</button></p></form><p>Ce fichier contient des données personnelles et des empreintes de mots de passe. Ne le partagez pas.</p></body></html>');
+});
+
+router.post('/importer-neon', (req, res) => {
+  migrationUpload.single('sauvegarde')(req, res, async (err) => {
+    if (err) return res.status(400).send('Fichier refusé (10 Mo maximum).');
+    if (!verifieToken(req)) return res.status(403).send('Session invalide. Rechargez la page.');
+    if (!migrationPool) return res.status(503).send('Configuration temporaire de migration absente.');
+    if (!req.file || req.file.mimetype !== 'application/json') return res.status(400).send('Choisissez le fichier JSON de sauvegarde.');
+    let backup;
+    try { backup = JSON.parse(req.file.buffer.toString('utf8')); }
+    catch { return res.status(400).send('Le fichier JSON est illisible.'); }
+    if (!backup || backup.format !== 'hevea-sqlite-export' || backup.version !== 1 || !backup.tables || typeof backup.tables !== 'object' || Array.isArray(backup.tables)) {
+      return res.status(400).send('Format de sauvegarde non reconnu.');
+    }
+    for (const table of ORDRE_IMPORT) {
+      const rows = backup.tables[table];
+      if (!Array.isArray(rows) || rows.length > 50000 || !backup.comptages || backup.comptages[table] !== rows.length) {
+        return res.status(400).send('Structure ou comptage invalide.');
+      }
+      for (const row of rows) {
+        if (!row || typeof row !== 'object' || Array.isArray(row) || !Object.hasOwn(row, 'id') ||
+            Object.keys(row).some((key) => !MIGRATION_TABLES[table].includes(key))) {
+          return res.status(400).send('Une ligne contient des champs inattendus ou incomplets.');
+        }
+      }
+    }
+    if (Object.keys(backup.tables).some((name) => !Object.hasOwn(MIGRATION_TABLES, name))) {
+      return res.status(400).send('La sauvegarde contient une table inconnue.');
+    }
+    const client = await migrationPool.connect();
+    try {
+      await client.query('BEGIN');
+      const existing = await client.query("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'");
+      const existingNames = new Set(existing.rows.map((r) => r.table_name));
+      if (ORDRE_IMPORT.some((name) => !existingNames.has(name))) throw new Error('SCHEMA_INCOMPLET');
+      const counts = await client.query('SELECT ' + ORDRE_IMPORT.map((name) => '(SELECT COUNT(*)::int FROM public."' + name + '") AS "' + name + '"').join(', '));
+      if (ORDRE_IMPORT.some((name) => counts.rows[0][name] !== 0)) throw new Error('BASE_NON_VIDE');
+      const resultCounts = {};
+      for (const table of ORDRE_IMPORT) {
+        for (const row of backup.tables[table]) {
+          const columns = Object.keys(row);
+          const values = columns.map((column) => row[column]);
+          const placeholders = values.map((_, index) => '
+// Cette route est protegee par router.use(exigerAdmin), defini plus haut.
+// Elle exporte les donnees et les identifiants/hachages necessaires a la migration.
+// Ne jamais exposer ce fichier publiquement : il contient des donnees personnelles.
+router.get('/sauvegarde-complete', (req, res) => {
+  const tables = [
+    'admins',
+    'planteurs',
+    'pesees',
+    'prix_mois',
+    'informations',
+    'actualites_sources',
+    'actualites_manuelles',
+    'actualites',
+    'sources_rss',
+  ];
+
+  try {
+    const donnees = {};
+    const comptages = {};
+    for (const table of tables) {
+      // Les noms de tables proviennent exclusivement de la liste fixe ci-dessus.
+      donnees[table] = db.prepare('SELECT * FROM "' + table + '" ORDER BY id').all();
+      comptages[table] = donnees[table].length;
+    }
+
+    const sauvegarde = {
+      format: 'hevea-sqlite-export',
+      version: 1,
+      genere_le: new Date().toISOString(),
+      tables: donnees,
+      comptages,
+    };
+
+    const date = new Date().toISOString().slice(0, 10);
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', 'attachment; filename="hevea-sauvegarde-' + date + '.json"');
+    res.setHeader('Cache-Control', 'no-store, private, max-age=0');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    return res.status(200).send(JSON.stringify(sauvegarde));
+  } catch (err) {
+    console.error('[hevea-app] Echec de la sauvegarde complete:', err.message);
+    return res.status(500).send('Impossible de generer la sauvegarde complete.');
+  }
+});
+
+module.exports = router;
+ + (index + 1));
+          await client.query('INSERT INTO public."' + table + '" (' + columns.map((c) => '"' + c + '"').join(', ') + ') VALUES (' + placeholders.join(', ') + ')', values);
+        }
+        resultCounts[table] = backup.tables[table].length;
+      }
+      for (const table of ORDRE_IMPORT) {
+        const seq = await client.query('SELECT pg_get_serial_sequence($1, $2) AS seq', ['public.' + table, 'id']);
+        if (seq.rows[0].seq) {
+          await client.query('SELECT setval($1::regclass, GREATEST(COALESCE((SELECT MAX(id) FROM public."' + table + '"), 1), 1), COALESCE((SELECT MAX(id) FROM public."' + table + '"), 0) > 0)', [seq.rows[0].seq]);
+        }
+      }
+      await client.query('COMMIT');
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(200).type('text').send('Importation terminée. Comptages :\n' + ORDRE_IMPORT.map((name) => name + ': ' + resultCounts[name]).join('\n'));
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => {});
+      const message = error.message === 'BASE_NON_VIDE' ? 'Importation refusée : la base cible contient déjà des données.' :
+        error.message === 'SCHEMA_INCOMPLET' ? 'Importation annulée : schéma cible incomplet.' :
+        'Importation annulée : une contrainte ou une vérification a échoué. Aucune donnée n’a été validée.';
+      console.error('[hevea-app] Import Neon annulé:', error.message);
+      return res.status(409).type('text').send(message);
+    } finally { client.release(); }
+  });
+});
+
+
 // --- Sauvegarde complete temporaire pour migration SQLite -> PostgreSQL ---
 // Cette route est protegee par router.use(exigerAdmin), defini plus haut.
 // Elle exporte les donnees et les identifiants/hachages necessaires a la migration.
