@@ -1,0 +1,46 @@
+name: Validate Neon migration branch
+
+on:
+  push:
+    branches:
+      - migration/neon-dev
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout migration branch
+        uses: actions/checkout@v4
+        with:
+          ref: migration/neon-dev
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Synchronize package lock
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Commit synchronized lock file
+        run: |
+          if ! git diff --quiet -- package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "chore: synchronize PostgreSQL dependency lockfile"
+            git push origin HEAD:migration/neon-dev
+          fi
+
+      - name: Verify clean dependency installation
+        run: npm ci
+
+      - name: Check JavaScript syntax
+        run: |
+          find src -type f -name '*.js' -print0 | xargs -0 -n1 node --check
