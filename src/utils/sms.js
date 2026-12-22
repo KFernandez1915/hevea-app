@@ -17,9 +17,9 @@ async function envoyerIdentifiantsParSms(numeroTelephone, identifiant, motDePass
 
   if (process.env.SMS_API_KEY) {
     // TODO: integrer ici l'appel HTTP vers le fournisseur SMS choisi.
-    console.log(`[SMS -> ${numeroTelephone}] (integration reelle a completer) ${message}`);
+    console.warn('[SMS] Integration reelle non configuree : aucun identifiant ne sera ecrit dans les logs.');
   } else {
-    console.log(`[SMS SIMULE -> ${numeroTelephone}] ${message}`);
+    console.warn('[SMS SIMULE] Aucun SMS reel n’a ete envoye. Les identifiants ne sont pas journalises.');
   }
 
   return { envoye: true, canal: 'sms-simule', message };
