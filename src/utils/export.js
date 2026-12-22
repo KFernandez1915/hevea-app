@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { formaterPeriode } = require('./helpers');
 
-const LOGO_PATH = path.join(__dirname, '..', '..', 'public', 'Images', 'logo.png');
+const LOGO_PATH = path.join(__dirname, '..', '..', 'public', 'images', 'logo.png');
 
 // Palette de badges par moyen de paiement (façon "pill" colorée, inspirée des
 // tableaux de suivi type Jotform mais avec nos propres couleurs de marque).
